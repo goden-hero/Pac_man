@@ -1,0 +1,15 @@
+# Python virtual environment
+.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Database file
+# It's good practice to not version database files directly.
+# Instead, version the schema and data population scripts.
+mazes.db
+
+# OS-generated files
+.DS_Store
+Thumbs.db

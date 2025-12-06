@@ -1,0 +1,154 @@
+# In-Depth Technical Report: Pac-Man Maze Solver Web Application
+
+**Course:** CSE-475, Database Management Systems
+**Submitted By:** Gemini, Student Developer
+**Date:** 2025-12-06
+
+## 1. General System Architecture and Execution Flow
+
+### 1.1. Overview
+
+This project is a single-page web application (SPA) designed with a classic client-server architecture. The primary objective is to demonstrate the integration of a database management system (DBMS) into a dynamic web application. The system is logically separated into three main components: a frontend client, a backend API server, and a persistent database.
+
+### 1.2. Core Components
+
+1.  **Frontend (Client-Side):**
+    *   **Technology:** Built with standard HTML, CSS, and vanilla JavaScript (ES6+). No external frameworks are used, demonstrating foundational web development principles.
+    *   **Responsibility:** The frontend is responsible for all aspects of the user interface (UI) and user experience (UX). It renders the game board, handles user interactions (button clicks, form submissions), and manages the visual state of the application. It communicates with the backend via asynchronous API calls to fetch data and submit user-generated content.
+
+2.  **Backend (Server-Side):**
+    *   **Technology:** A RESTful API server built in Python using the Flask micro-framework.
+    *   **Responsibility:** The backend acts as the "brain" of the application. It contains the core business logic, including user authentication, maze solving (via a BFS algorithm), and all database interactions. It exposes a series of endpoints that the frontend can consume to retrieve or modify data. It is completely stateless, meaning it does not store any session information between requests.
+
+3.  **Database:**
+    *   **Technology:** A SQLite database (`mazes.db`). SQLite was chosen for its simplicity, file-based nature, and lack of a separate server process, making it ideal for a self-contained project.
+    *   **Responsibility:** The database is the persistent storage layer. It holds all the application's data, including maze layouts, user accounts, user progress (high scores), maze ratings, and comments. The schema is designed with relational principles, using foreign keys to link related data across tables.
+
+### 1.3. Execution Flow Example (Loading a Maze)
+
+1.  **Initial Load:** A user navigates to the frontend URL (e.g., `http://localhost:8001`). The browser loads `index.html`, `style.css`, and `app.js`.
+2.  **Maze List Fetch:** The `window.onload` event in `app.js` triggers the `loadMazeList()` function.
+3.  **API Call:** `loadMazeList()` makes an asynchronous `GET` request to the backend's `/api/mazes` endpoint.
+4.  **Backend Processing:** The Flask server routes this request to the `get_maze_list()` function. This function connects to `mazes.db`, executes `SELECT name FROM mazes`, and retrieves a list of all maze names.
+5.  **JSON Response:** The backend serializes the list of maze names into a JSON array and sends it back to the frontend in an HTTP response.
+6.  **UI Population:** The frontend's `fetch` call resolves. The JavaScript code parses the JSON response and dynamically creates `<option>` elements to populate the maze selection dropdown.
+7.  **User Interaction:** The user selects a maze from the dropdown and clicks the "Load Maze" button.
+8.  **Secondary API Calls:** The `loadMaze()` function in `app.js` is triggered. It makes several `GET` requests to the backend:
+    *   `/api/maze/<maze_name>` to get the grid layout.
+    *   `/api/leaderboard/<maze_name>` to get the top scores.
+    *   `/api/maze/<maze_name>/ratings` to get average and user-specific ratings.
+    *   `/api/maze/<maze_name>/comments` to get all comments.
+9.  **Full Render:** As each API call returns, the frontend parses the JSON and uses the data to render the maze grid, the leaderboard, the star ratings, and the comments section, presenting a complete view to the user.
+
+---
+
+## 2. Frontend Analysis (`pacman-frontend/`)
+
+The frontend is responsible for everything the user sees and interacts with.
+
+### 2.1. `index.html` (The Structure)
+
+This file provides the static Document Object Model (DOM) structure.
+*   **`<header>`:** Contains the main title and the top controls bar (`.controls-top`), which includes the maze selector, game action buttons (Load, Solve, Animate, Reset), and the user display/authentication area.
+*   **`<main>`:** The main content area, laid out using Flexbox. It contains a single primary section (`<section class="left">`) that holds the maze itself and all related information that appears below it.
+*   **Dynamic Sections:** Within `<section class="left">`, there are several containers for dynamic content:
+    *   `#mazeContainer`: Where the game board is rendered by `app.js`.
+    *   `#mazeRatingContainer`: Displays average ratings and the user's interactive star rating.
+    *   `#leaderboardContainer`: Displays the high scores for the current maze.
+    *   `#commentsContainer`: Displays existing comments and a form to post new ones.
+*   **`#auth-modal`:** A modal dialog, hidden by default (`display: none;`), that contains the form for user login and registration. Its visibility is toggled by JavaScript.
+
+### 2.2. `style.css` (The Presentation)
+
+This file styles the application for a clean and intuitive user experience.
+*   **CSS Variables:** At the `:root`, variables like `--card`, `--accent`, and `--cell-size` are defined for theme consistency and easy maintenance.
+*   **Layout:** The primary layout is managed by Flexbox (`display: flex`), both for the main sections and the header controls.
+*   **Component Styling:** It contains specific style blocks for each component, such as `.maze-container`, `.cell`, `.leaderboard-container`, and the interactive `.star` elements, which change color on hover and selection to provide user feedback.
+*   **Modal Styling:** The `.modal-overlay` and `.modal-content` rules create a centered dialog that appears over the main content.
+
+### 2.3. `app.js` (The Logic)
+
+This is the largest and most complex part of the frontend, handling all application logic.
+
+#### Key Sections & Functions:
+
+*   **Global State Management:** A set of `let` variables at the top of the file (`currentGrid`, `currentUser`, `score`, etc.) hold the application's state. This state is modified by various functions throughout the user's session.
+
+*   **DOM Element References:** A block of `const` variables that hold references to the key DOM elements defined in `index.html`. This is done once at the start for efficiency, so the script doesn't have to query the DOM repeatedly.
+
+*   **Event Listeners:** The script's primary interactivity comes from event listeners attached to the DOM elements. The `window.load` event kicks everything off, and various `click` and `submit` listeners respond to user actions.
+
+*   **Authentication (`Auth`) Functions:**
+    *   `openAuthModal(isLogin)`: Manages the auth modal's state, changing titles and button text depending on whether the user is logging in or registering.
+    *   `updateUIAfterLogin(user)`: Called on successful login. It stores the `currentUser` object in the global state, dynamically updates the header to show a welcome message and a logout button, and refreshes the maze data (ratings, comments) to reflect the user's logged-in status.
+    *   `updateUIAfterLogout()`: Resets the `currentUser` state and reverts the header UI to its original "Login" state.
+    *   `handleAuthFormSubmit(event)`: Handles the submission of the login/registration form. It prevents the default form action, determines which API endpoint to call (`/login` or `/register`), sends the user's credentials using a `POST` request with a JSON body, and then calls the appropriate UI update function based on the response from the server.
+    *   `handleLogout()`: Calls the `/api/logout` endpoint and triggers the UI update.
+
+*   **Data Display Functions (Leaderboard, Ratings, Comments):**
+    *   `fetchAndDisplayLeaderboard(mazeName)`: Fetches the top 10 scores for a given maze from `/api/leaderboard/<mazeName>`. It then clears the existing list and dynamically generates `<li>` elements for each score, populating the UI.
+    *   `fetchAndDisplayRatings(mazeName)`: Fetches the average rating, total ratings, and the current user's rating for a maze. It updates the text content of the display elements and visually fills in the stars (`.star.selected`) based on the user's previous rating. It also enables or disables pointer events on the stars depending on whether a user is logged in.
+    *   `fetchAndDisplayComments(mazeName)`: Fetches all comments for a maze and dynamically creates the HTML for each comment, including the username, timestamp, and text, then inserts it into the comments list.
+
+*   **Core Game Logic & API Interaction:**
+    *   `loadMazeList()`: The initial function called on page load to populate the maze dropdown.
+    *   `loadMaze()`: A central function that is called when a new maze is selected. It fetches the grid, leaderboard, ratings, and comments for that maze, effectively resetting and re-rendering the main application view.
+    *   `solveMaze()`: Calls the backend's `/api/solve` endpoint and uses the returned path data to draw the solution on the grid.
+    *   `submitRating()`, `handleCommentSubmit()`: These functions send user-generated content to the backend via `POST` requests and then trigger a re-fetch of the relevant data to update the UI.
+
+*   **Animation and Rendering:**
+    *   `drawGrid(grid)`: Iterates through the 2D array representing the maze and creates `<div>` elements for each cell, applying the appropriate CSS classes (`wall`, `path`, etc.).
+    *   `animatePath(path)`: Uses `setInterval` to create an animation loop. In each tick, it calls `movePacmanTo` to update Pac-Man's position on the grid. When the animation finishes, it checks if a user is logged in and triggers the score submission process.
+
+---
+
+## 3. Backend Analysis (`backend.py`)
+
+The backend is a RESTful API that serves data and performs server-side logic.
+
+### 3.1. Framework and Setup
+
+*   **Flask:** A lightweight Python web framework used to create the server and define the API routes. Its simplicity is ideal for this project's scope.
+*   **`CORS(app, resources={r"/api/*": {"origins": "*"}}) `:** This line initializes the `Flask-Cors` extension. It is configured to add Cross-Origin Resource Sharing headers to all responses for routes under the `/api/` prefix. This is essential for allowing the frontend, which is served from a different origin (port 8001), to make requests to this backend (port 8080).
+*   **`app.run(..., use_reloader=False)`:** The server is run in debug mode, which provides helpful error messages. The auto-reloader was explicitly disabled (`use_reloader=False`) to fix a stability issue in the deployment environment where the server was getting stuck in a restart loop.
+
+### 3.2. Database Interaction (`get_db()`)
+
+*   This helper function provides a standardized way to connect to the `mazes.db` SQLite database.
+*   Crucially, it sets `conn.row_factory = sqlite3.Row`. This makes the database cursor return rows that can be accessed like dictionaries (e.g., `row['username']`), which is much more readable and maintainable than using numerical indices.
+
+### 3.3. API Endpoints (`@app.route`)
+
+Each function decorated with `@app.route` defines an API endpoint.
+
+*   **User Authentication (`/register`, `/login`):**
+    *   These endpoints handle `POST` requests. They expect a JSON body containing `username` and `password`.
+    *   `/register` first checks if the username is already taken by running a `SELECT` query. If not, it hashes the provided password using `generate_password_hash` from `werkzeug.security`. **This is a critical security step to avoid storing plain-text passwords.** It then `INSERT`s the new user into the `users` table.
+    *   `/login` retrieves the user record by username and uses `check_password_hash` to securely compare the provided password with the stored hash.
+
+*   **Data Retrieval (Mazes, Leaderboard, Ratings, Comments):**
+    *   These endpoints mostly handle `GET` requests.
+    *   `/api/mazes`: Performs a simple `SELECT name FROM mazes` to get the list for the dropdown.
+    *   `/api/leaderboard/<maze_name>`: This demonstrates a more complex query. It performs a `JOIN` between the `user_progress` and `users` tables to retrieve usernames alongside scores, and uses `ORDER BY high_score DESC` and `LIMIT 10` to get the top 10 results.
+    *   `/api/maze/<maze_name>/ratings`: This endpoint demonstrates aggregation. It uses `AVG(rating)` and `COUNT(rating)` to calculate statistics directly in the database, which is highly efficient.
+
+*   **Data Submission (Score, Rate, Comment):**
+    *   These endpoints handle `POST` requests, taking a JSON body.
+    *   `/api/score`: Demonstrates an `INSERT` or `UPDATE` pattern. It first `SELECT`s to see if a record exists for that user/maze. If so, it `UPDATE`s the score only if the new score is higher. If not, it `INSERT`s a new record.
+    *   `/api/maze/<maze_name>/rate`: Similar to the score endpoint, this uses `INSERT OR IGNORE` or an `UPDATE` to handle rating submissions, enforcing the `UNIQUE` constraint on the `(user_id, maze_id)` pair in the `ratings` table.
+
+---
+
+## 4. Frontend-Backend Connection
+
+The communication between the frontend and backend is the backbone of the application.
+
+*   **Protocol and API Design:** The system uses a client-server model communicating over HTTP. The backend is designed as a RESTful API, where specific URLs (endpoints) correspond to specific data resources (like mazes or users). HTTP methods (`GET`, `POST`) are used semantically to retrieve or modify these resources.
+
+*   **`fetch` API:** The frontend uses the browser's built-in `fetch` API for all communication. This modern API provides a promise-based interface for making asynchronous network requests, which prevents the UI from freezing while waiting for the server to respond.
+
+*   **JSON Data Format:** JSON (JavaScript Object Notation) is the exclusive data format for all API request and response bodies. It was chosen because it is lightweight, human-readable, and natively supported by JavaScript, requiring no special parsing libraries on the frontend. The backend uses Flask's `jsonify` utility to correctly serialize Python dictionaries into JSON and set the `Content-Type` header to `application/json`.
+
+*   **Cross-Origin Resource Sharing (CORS):**
+    *   **Problem:** Browsers enforce a security feature called the Same-Origin Policy, which prevents a web page from making requests to a different domain or port than the one it was served from. In our case, the frontend is on port `8001` and the backend is on `8080`, making them different origins. Without a CORS policy, the browser would block all `fetch` requests.
+    - **Solution:** The `Flask-Cors` extension on the backend solves this. When the frontend's browser sends a request, `Flask-Cors` intercepts it and adds the `Access-Control-Allow-Origin: *` header to the response. This header is a signal to the browser that the backend explicitly permits requests from any origin, making it safe to allow the frontend JavaScript to read the response. For "non-simple" requests like a `POST` with a JSON body, the browser first sends a pre-flight `OPTIONS` request; `Flask-Cors` handles this automatically as well.

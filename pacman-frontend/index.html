@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Pac-Man Maze Solver</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>Pac-Man Maze Solver</h1>
+
+    <div class="controls-top">
+      <select id="mazeSelect" class="select"></select>
+      <button id="btnLoad" class="btn">Load Maze</button>
+      <button id="btnSolve" class="btn">Solve (BFS)</button>
+      <button id="btnPlay" class="btn">Animate Path</button>
+
+
+      <button id="btnReset" class="btn">Reset</button>
+
+      <div class="header-right">
+        <div id="user-display" class="user-display">
+          <button id="btnLogin" class="btn">Login</button>
+        </div>
+        <div class="score">Score: <span id="scoreValue">0</span></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="left">
+      <div id="mazeContainer" class="maze-container" aria-label="maze"></div>
+
+      <!-- Maze Rating Section -->
+      <div id="mazeRatingContainer" class="maze-rating-container">
+        <h4>Rating for <span id="ratingMazeName"></span></h4>
+        <div class="average-rating">
+          Average: <span id="averageRatingValue">0.0</span> (<span id="totalRatingsCount">0</span> ratings)
+        </div>
+        <div class="user-rating-section">
+          Your rating:
+          <div id="userRatingStars" class="stars">
+            <span class="star" data-rating="1">★</span>
+            <span class="star" data-rating="2">★</span>
+            <span class="star" data-rating="3">★</span>
+            <span class="star" data-rating="4">★</span>
+            <span class="star" data-rating="5">★</span>
+          </div>
+          <span id="userRatingMessage">Login to rate this maze.</span>
+        </div>
+      </div>
+
+      <!-- Leaderboard Section -->
+      <div id="leaderboardContainer" class="leaderboard-container">
+        <h3>Leaderboard for <span id="leaderboardMazeName"></span></h3>
+        <ul id="leaderboardList">
+          <li>No scores yet.</li>
+        </ul>
+      </div>
+
+      <!-- Comments Section -->
+      <div id="commentsContainer" class="comments-container">
+        <h3>Comments for <span id="commentsMazeName"></span></h3>
+        <div id="commentsList" class="comments-list">
+          <!-- Comments will be dynamically inserted here -->
+        </div>
+        <div id="commentFormContainer" class="comment-form-container">
+          <form id="commentForm">
+            <textarea id="commentText" placeholder="Login to leave a comment..." required minlength="1"></textarea>
+            <button type="submit" class="btn">Submit Comment</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+
+  </main>
+
+  <div id="auth-modal" class="modal-overlay" style="display: none;">
+    <div class="modal-content">
+      <h2 id="auth-title">Login</h2>
+      <form id="auth-form">
+        <div class="form-field">
+          <label for="username">Username</label>
+          <input type="text" id="username" name="username" class="input" required minlength="3">
+        </div>
+        <div class="form-field">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" class="input" required minlength="6">
+        </div>
+        <div id="message-area" class="message-area"></div>
+        <div class="form-actions">
+          <button type="submit" id="auth-submit-btn" class="btn">Login</button>
+          <button type="button" id="auth-toggle-btn" class="btn-link">Need to register?</button>
+          <button type="button" id="auth-cancel-btn" class="btn-link">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
+
+
+
+
+

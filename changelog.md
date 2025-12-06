@@ -1,0 +1,62 @@
+# Changelog
+
+This file tracks all modifications made to the `DBMS` project directory.
+
+## 2025-12-06
+
+- **CREATE**: `changelog.md` to track project history.
+- **CREATE**: `mazes.db` SQLite database file.
+- **EXECUTE**: Created the `mazes` table with `id`, `name`, and `grid` columns.
+- **EXECUTE**: Used a Python script (`insert_maze.py`) to create the `mazes` table (if not exists) and insert the 'beginner_friendly' maze.
+- **CLEANUP**: Removed the temporary `insert_maze.py` script.
+- **SETUP**: Created a Python virtual environment in `.venv`.
+- **INSTALL**: Installed `Flask` and `Flask-Cors` dependencies into the virtual environment.
+- **EXECUTE**: Started the Flask backend server (`backend.py`) on port 8080.
+- **ADD**: Implemented a BFS pathfinding algorithm in `backend.py`.
+- **ADD**: Created the `/api/solve/<name>` endpoint to expose the solver to the frontend.
+- **ADD**: Generated and inserted two 25x25 mazes ('complex_maze_1', 'complex_maze_2') into the database using a script.
+- **REFACTOR**: Removed the maze editor and speed control functionalities from the frontend.
+  - **MODIFY**: `index.html` - Removed editor and speed slider HTML.
+  - **MODIFY**: `app.js` - Removed related JavaScript logic and hardcoded animation speed.
+  - **MODIFY**: `style.css` - Removed unused styles for the editor and speed slider.
+- **DB**: Updated the database schema to support users and social features.
+  - **ADD**: `users` table for user accounts.
+  - **ADD**: `user_progress` table for scores and completion tracking.
+  - **ADD**: `ratings` table for maze ratings.
+  - **ADD**: `comments` table for user comments.
+- **BACKEND**: Implemented user registration.
+  - **ADD**: `/api/register` endpoint to handle new user creation.
+  - **SEC**: Added password hashing using `werkzeug.security`.
+- **BACKEND**: Implemented user login and logout.
+  - **ADD**: `/api/login` endpoint to authenticate users and check hashed passwords.
+  - **ADD**: `/api/logout` endpoint for semantic client-side logout.
+- **FRONTEND**: Implemented the user authentication UI.
+  - **MODIFY**: `index.html` - Added login button and a modal for login/registration forms.
+  - **MODIFY**: `style.css` - Added styles for the new authentication UI and modal.
+  - **MODIFY**: `app.js` - Added all client-side logic for handling user login, registration, and logout.
+- **FIX**: Corrected invalid URL paths in frontend API calls for user authentication (removed duplicate `/api`).
+- **FRONTEND**: Confirmed working authentication flow.
+- **BACKEND**: Implemented score submission.
+  - **ADD**: `/api/score` endpoint to save/update user high scores for mazes.
+- **FRONTEND**: Implemented score submission after game completion.
+  - **MODIFY**: `app.js` - Added logic to send the final score to the backend's `/api/score` endpoint when a user (if logged in) completes a maze animation.
+- **BACKEND**: Implemented maze leaderboard.
+  - **ADD**: `/api/leaderboard/<maze_name>` endpoint to retrieve top 10 scores for a given maze, including usernames.
+- **FRONTEND**: Implemented maze leaderboard display.
+  - **MODIFY**: `index.html` - Added HTML structure for the leaderboard section.
+  - **MODIFY**: `style.css` - Added CSS styles for the leaderboard display.
+  - **MODIFY**: `app.js` - Added logic to fetch and display leaderboard data, integrating it into maze loading and score submission.
+- **BACKEND**: Implemented maze rating endpoints.
+  - **ADD**: `POST /api/maze/<maze_name>/rate` to submit/update user ratings.
+  - **ADD**: `GET /api/maze/<maze_name>/ratings` to retrieve average and user-specific ratings.
+- **BACKEND**: Implemented maze comment endpoints.
+  - **ADD**: `POST /api/maze/<maze_name>/comment` to submit user comments.
+  - **ADD**: `GET /api/maze/<maze_name>/comments` to retrieve user comments.
+- **FRONTEND**: Implemented comments UI and logic.
+  - **MODIFY**: `index.html` - Added HTML structure for the comments section.
+  - **MODIFY**: `style.css` - Added CSS styles for the comments display and form.
+  - **MODIFY**: `app.js` - Added logic to fetch and display comments, and to submit new comments.
+- **FIX**: Overwrote `app.js` with a complete, correct version to resolve all outstanding JavaScript errors and fully implement all features.
+- **PROJECT**: Completed all planned features.
+- **DB**: Generated and inserted 20 new 25x25 mazes into the database.
+- **DB**: Populated database with 50 example users and generated associated data for scores, ratings, and comments.
