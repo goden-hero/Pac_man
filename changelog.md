@@ -60,3 +60,5 @@ This file tracks all modifications made to the `DBMS` project directory.
 - **PROJECT**: Completed all planned features.
 - **DB**: Generated and inserted 20 new 25x25 mazes into the database.
 - **DB**: Populated database with 50 example users and generated associated data for scores, ratings, and comments.
+- **REFACTOR**: Flattened project structure.
+  - Moved all files from `pacman-frontend/` directly into the root (`DBMS/`) directory.
